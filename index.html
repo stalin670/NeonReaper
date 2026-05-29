@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#05060c" />
+<title>NEON REAVER // survival arena</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="bar hp-bar"><div class="bar-fill" id="hp-fill"></div><span class="bar-label" id="hp-label">100 / 100</span></div>
+          <div class="bar xp-bar"><div class="bar-fill" id="xp-fill"></div><span class="bar-label" id="xp-label">LV 1</span></div>
+        </div>
+        <div class="hud-center">
+          <div id="timer">00:00</div>
+          <div id="wave-tag">WAVE 1</div>
+        </div>
+        <div class="hud-right">
+          <div id="score">0</div>
+          <div id="combo" class="combo-idle">x1.0</div>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div id="dash-meter" class="ability"><span>DASH</span><div class="ability-fill" id="dash-fill"></div></div>
+        <div id="weapon-list"></div>
+      </div>
+
+      <div id="boss-bar" class="hidden">
+        <div class="boss-name" id="boss-name">SENTINEL PRIME</div>
+        <div class="boss-track"><div class="boss-fill" id="boss-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Floating damage / pickup numbers live on canvas; menus below -->
+
+    <!-- MAIN MENU -->
+    <div id="menu" class="overlay">
+      <div class="menu-glow"></div>
+      <h1 class="title">NEON<span>REAVER</span></h1>
+      <p class="tagline">survive the grid // bleed the machine</p>
+      <div class="menu-buttons">
+        <button class="btn primary" id="btn-play">ENTER THE ARENA</button>
+        <button class="btn" id="btn-how">HOW TO PLAY</button>
+        <button class="btn" id="btn-board">LEADERBOARD</button>
+        <button class="btn" id="btn-settings">SETTINGS</button>
+      </div>
+      <div class="menu-foot">WASD move · MOUSE aim · SPACE dash · auto-fire</div>
+    </div>
+
+    <!-- LEVEL UP -->
+    <div id="levelup" class="overlay hidden">
+      <h2 class="lvl-head">LEVEL <span id="lvl-num">2</span> // CHOOSE AUGMENT</h2>
+      <div id="upgrade-cards"></div>
+      <div class="reroll-row"><button class="btn small" id="btn-reroll">REROLL (<span id="reroll-count">1</span>)</button></div>
+    </div>
+
+    <!-- PAUSE -->
+    <div id="pause" class="overlay hidden">
+      <h2 class="lvl-head">PAUSED</h2>
+      <div class="menu-buttons">
+        <button class="btn primary" id="btn-resume">RESUME</button>
+        <button class="btn" id="btn-pause-settings">SETTINGS</button>
+        <button class="btn danger" id="btn-quit">ABANDON RUN</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="gameover" class="overlay hidden">
+      <h2 class="go-head">SYSTEM<span>FAILURE</span></h2>
+      <div class="go-stats" id="go-stats"></div>
+      <div id="go-newhigh" class="newhigh hidden">// NEW HIGH SCORE //</div>
+      <div class="namerow hidden" id="namerow">
+        <input id="name-input" maxlength="10" placeholder="HANDLE" />
+        <button class="btn small" id="btn-savescore">SAVE</button>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn primary" id="btn-retry">RUN IT BACK</button>
+        <button class="btn" id="btn-menu">MAIN MENU</button>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY -->
+    <div id="howto" class="overlay hidden">
+      <h2 class="lvl-head">HOW TO PLAY</h2>
+      <div class="panel">
+        <ul class="howlist">
+          <li><b>WASD / Arrows</b> — move your reaver</li>
+          <li><b>Mouse</b> — aim · weapons auto-fire toward cursor</li>
+          <li><b>SPACE / Shift / Right-click</b> — dash (i-frames)</li>
+          <li><b>P / ESC</b> — pause</li>
+          <li>Kill drones → grab <b>XP shards</b> → level up → pick augments</li>
+          <li>Build a kill <b>combo</b> for a damage multiplier</li>
+          <li>Survive escalating waves · elites · bosses</li>
+          <li>Touch devices: virtual stick + dash button appear</li>
+        </ul>
+      </div>
+      <button class="btn primary" id="btn-how-back">BACK</button>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div id="board" class="overlay hidden">
+      <h2 class="lvl-head">LEADERBOARD</h2>
+      <div class="panel"><ol id="board-list"></ol></div>
+      <button class="btn primary" id="btn-board-back">BACK</button>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="settings" class="overlay hidden">
+      <h2 class="lvl-head">SETTINGS</h2>
+      <div class="panel settings-panel">
+        <label class="setrow">MASTER VOLUME <input type="range" id="set-vol" min="0" max="100" value="70" /></label>
+        <label class="setrow">SFX VOLUME <input type="range" id="set-sfx" min="0" max="100" value="80" /></label>
+        <label class="setrow">MUSIC VOLUME <input type="range" id="set-music" min="0" max="100" value="50" /></label>
+        <label class="setrow">SCREEN SHAKE <input type="range" id="set-shake" min="0" max="150" value="100" /></label>
+        <label class="setrow">PARTICLES <input type="range" id="set-particles" min="20" max="150" value="100" /></label>
+        <label class="setrow checkrow">DYNAMIC LIGHTING <input type="checkbox" id="set-lighting" checked /></label>
+        <label class="setrow checkrow">AUTO-FIRE <input type="checkbox" id="set-autofire" checked /></label>
+      </div>
+      <button class="btn primary" id="btn-settings-back">BACK</button>
+    </div>
+
+    <!-- TOUCH CONTROLS -->
+    <div id="touch-ui" class="hidden">
+      <div id="touch-stick"><div id="touch-knob"></div></div>
+      <div id="touch-dash">DASH</div>
+    </div>
+
+    <div id="loading" class="overlay">
+      <div class="loadwrap"><div class="loadbar"></div></div>
+      <div class="loadtxt">BOOTING GRID…</div>
+    </div>
+  </div>
+
+  <!-- modular classic scripts: load order matters, no ES modules so file:// works -->
+  <script src="js/utils.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/weapons.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/upgrades.js"></script>
+  <script src="js/spawner.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
